@@ -66,6 +66,20 @@
     box-shadow:0 40px 90px rgba(0,0,0,.5);
   }
   figure.shot figcaption{margin-top:12px; font-size:13px; color:var(--faint); text-align:center;}
+  figure.shot img, .mode img{cursor:zoom-in;}
+  .lightbox{
+    position:fixed; inset:0; z-index:50; display:none; align-items:center; justify-content:center;
+    background:rgba(5,8,12,.9); padding:28px; cursor:zoom-out;
+  }
+  .lightbox.open{display:flex;}
+  .lightbox img{
+    max-width:100%; max-height:100%; border-radius:10px; border:1px solid var(--line);
+    box-shadow:0 30px 80px rgba(0,0,0,.6);
+  }
+  .lightbox .hint{
+    position:absolute; bottom:18px; left:0; right:0; text-align:center;
+    font-size:12.5px; color:var(--muted); pointer-events:none;
+  }
   section{padding:84px 0 6px;}
   .kicker{font-size:12px; letter-spacing:.22em; color:var(--grad2); font-weight:700; text-transform:uppercase;}
   section h2{font-size:clamp(24px,3.6vw,32px); font-weight:800; margin:10px 0 10px; line-height:1.4;}
@@ -155,12 +169,12 @@
       <div class="card reveal">
         <span class="num">02</span>
         <h3>翻訳も、手元で完結する</h3>
-        <p>翻訳モデル（PLaMo 3）をアプリに同梱し、端末の中で翻訳します。下書きや公開前の原稿を、外部のサーバーに送ることはありません。</p>
+        <p>翻訳モデル（PLaMo 3）は初回利用時にダウンロードし、翻訳そのものは端末の中で処理します。下書きや公開前の原稿を、外部のサーバーに送ることはありません。</p>
       </div>
       <div class="card reveal">
         <span class="num">03</span>
         <h3>すぐ開いて、すぐ書ける</h3>
-        <p>Tauri製の軽量なデスクトップアプリです。オフラインで動作し、自動保存で書きかけが消えることもありません。</p>
+        <p>Tauri製の軽量なデスクトップアプリです。オフラインで動作し、設定で自動保存をオンにすれば、書きかけが消えることもありません。</p>
       </div>
     </div>
   </section>
@@ -208,11 +222,11 @@
       </div>
       <div class="card reveal">
         <h3>ローカル翻訳（PLaMo 3）<span class="badge">送信なし</span></h3>
-        <p>翻訳機能を搭載しています。モデルは端末の中で動作するので、文章が外部に送信されません。仕事の文書や公開前の原稿でも、そのまま翻訳にかけられます。</p>
+        <p>翻訳機能を搭載しています。モデルは3つのサイズ（0.8B / 2B / 8B）から選んでダウンロードでき、翻訳処理は端末の中で完結します。文章が外部に送信されないので、仕事の文書や公開前の原稿でも、そのまま翻訳にかけられます。</p>
       </div>
       <div class="card reveal">
-        <h3>自動保存と最近のファイル</h3>
-        <p>書いた内容は自動で保存され、保存し忘れて消えることがありません。最近使ったファイルの一覧から、前回の続きをすぐ開けます。</p>
+        <h3>自動保存（設定で有効化）と最近のファイル</h3>
+        <p>設定で自動保存をオンにすると、入力が止まってから約1.2秒後に自動で保存されます。最近使ったファイルの一覧から、前回の続きもすぐ開けます。</p>
       </div>
       <div class="card reveal">
         <h3>.mdファイルの関連付け</h3>
@@ -268,12 +282,31 @@
   <footer>
     <img src="assets/icon.png" alt="">
     <span>mdesk — 個人開発のMarkdownエディタ</span>
+    <a href="privacy.html">プライバシーポリシー</a>
+    <a href="terms.html">利用規約</a>
     <span style="margin-left:auto;">開発: <a href="https://x.com/rio_engineer">Rio</a> / Tauri 2 + React + CodeMirror 6</span>
   </footer>
 
 </div>
 
+<div class="lightbox" id="lightbox" role="dialog" aria-label="画像の拡大表示">
+  <img id="lightbox-img" src="" alt="">
+  <div class="hint">クリックまたは Esc で閉じる</div>
+</div>
+
 <script>
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightbox-img');
+  document.querySelectorAll('figure.shot img, .mode img').forEach(img => {
+    img.addEventListener('click', () => {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+
   const io = new IntersectionObserver(es => {
     es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
   }, { threshold: 0.12 });
